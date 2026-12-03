@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="adventure.css">
 </head>
 <body>
-  <main class="adventure-app">
+  <main class="adventure-app showing-islands">
     <header class="topbar">
       <a class="back-link" href="../index.html" aria-label="Voltar ao menu principal">← Menu</a>
       <div class="brand">KANA QUEST <span>PROTÓTIPO</span></div>
@@ -19,33 +19,34 @@
     </header>
 
     <section id="islandScreen" class="screen island-screen" aria-labelledby="islandTitle">
-      <div class="eyebrow">SUA JORNADA COMEÇA AQUI</div>
-      <h1 id="islandTitle">Escolha uma ilha</h1>
-      <p class="intro">Aprenda os kana. Proteja seu grupo. Conquiste estrelas.</p>
+      <div class="island-heading">
+        <h1 id="islandTitle">Escolha uma ilha</h1>
+        <p class="intro">Aprenda os kana e conquiste estrelas.</p>
+      </div>
       <div class="archipelago" aria-label="Mapa das ilhas">
         <svg class="island-hops" viewBox="0 0 360 500" preserveAspectRatio="none" aria-hidden="true">
           <path d="M100 105 C230 95 240 210 265 260 S200 360 150 400" />
         </svg>
         <button id="hiraganaIsland" class="map-island island-hiragana" type="button" aria-label="Entrar na Ilha Hiragana, 46 kana, 12 fases">
           <span class="island-ground"><span class="island-top"></span></span>
-          <span class="island-decor decor-hiragana" aria-hidden="true"><i>🌳</i><i>🌲</i><i>🪨</i><b>あ</b></span>
+          <span class="island-decor decor-hiragana" aria-hidden="true"><b>あ</b></span>
           <span class="island-caption"><strong>Ilha Hiragana</strong><small>46 kana · 12 fases</small></span>
-          <span class="island-entry-mark" aria-hidden="true">›</span>
+          <span class="island-entry-mark" aria-hidden="true">▶</span>
         </button>
         <div class="map-island island-katakana is-locked" aria-label="Ilha Katakana bloqueada">
           <span class="island-ground"><span class="island-top"></span></span>
-          <span class="island-decor decor-katakana" aria-hidden="true"><i>🌋</i><i>🪨</i><i>🔥</i></span>
+          <span class="island-decor decor-katakana" aria-hidden="true"><b>ア</b></span>
           <span class="island-caption"><strong>Ilha Katakana</strong><small>Em breve</small></span>
           <span class="island-lock" aria-hidden="true">🔒</span>
         </div>
         <div class="map-island island-mixed is-locked" aria-label="Ilha Misturada bloqueada">
           <span class="island-ground"><span class="island-top"></span></span>
-          <span class="island-decor decor-mixed" aria-hidden="true"><i>🌵</i><i>🪨</i><i>あア</i></span>
+          <span class="island-decor decor-mixed" aria-hidden="true"><b>あア</b></span>
           <span class="island-caption"><strong>Ilha Misturada</strong><small>Em breve</small></span>
           <span class="island-lock" aria-hidden="true">🔒</span>
         </div>
       </div>
-      <div class="island-stars"><span aria-hidden="true">★</span> Estrelas conquistadas <strong id="starCount">0</strong></div>
+      <div class="island-stars"><span aria-hidden="true">★</span><span>Estrelas conquistadas</span><strong id="starCount">0</strong></div>
     </section>
 
     <section id="stageScreen" class="screen stage-screen hidden" aria-labelledby="stageTitle">

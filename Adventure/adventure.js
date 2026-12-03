@@ -394,6 +394,7 @@
     stopTimer();
     inputAnimating = false;
     const app = document.querySelector('.adventure-app');
+    app.classList.toggle('showing-islands', name === 'islands');
     app.classList.toggle('showing-stage-map', name === 'stage');
     app.classList.toggle('showing-battle', name === 'battle');
     if (pendingTransitionTimeout !== null) {

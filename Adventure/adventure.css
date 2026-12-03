@@ -78,6 +78,57 @@ h1 { margin: 8px 0; font-size: clamp(2rem, 8vw, 3.2rem); line-height: 1.05; }
 .island-stars { margin-top: 16px; color: var(--muted); font-weight: 700; }
 .island-stars span { color: var(--gold); font-size: 1.3rem; }
 .island-stars strong { margin-left: 7px; color: var(--cream); }
+/* Island selection composition follows the new illustrated map art. */
+.adventure-app.showing-islands { display: flex; flex-direction: column; width: 100%; max-width: none; min-height: 100dvh; padding: 0; overflow: hidden; }
+.adventure-app.showing-islands > .topbar { flex: 0 0 66px; height: 66px; padding: 0 clamp(14px, 3vw, 44px); background: linear-gradient(180deg, #281939, #21162e); }
+.adventure-app.showing-islands > .topbar .brand span { display: none; }
+.adventure-app.showing-islands > .topbar .brand { font-size: clamp(.78rem, 1.3vw, 1rem); }
+.adventure-app.showing-islands > .topbar .back-link { color: var(--cream); font-size: clamp(.86rem, 1.3vw, 1rem); }
+.adventure-app.showing-islands > .topbar .sound-toggle, .adventure-app.showing-islands > .topbar .sound-settings-button { width: 44px; height: 44px; border: 2px solid #71617b; background: #30223d; box-shadow: 0 3px 8px #09061188; }
+.adventure-app.showing-islands > #islandScreen { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; padding: 0; text-align: center; }
+.island-heading { flex: 0 0 auto; padding: 4px 12px 14px; background: linear-gradient(180deg, #251632, #261731); }
+.island-heading .eyebrow { color: #ffd23f; font-size: clamp(.72rem, 1.4vw, 1rem); letter-spacing: .18em; }
+.island-heading h1 { margin: 5px 0 0; font-size: clamp(2rem, 5vw, 4rem); line-height: 1.05; }
+.island-heading .intro { max-width: none; margin: 2px auto 0; color: #d9ceee; font-size: clamp(.92rem, 2vw, 1.35rem); font-weight: 700; }
+.archipelago { position: relative; flex: 1 1 auto; width: 100%; min-height: 350px; height: auto; margin: 0; overflow: hidden; border: 0; background: #049cd5 url("assets/island-selection-map.png") center / 100% 100% no-repeat; }
+.island-hops { display: none; }
+.map-island { width: 40%; height: 35%; filter: none; }
+.island-hiragana { top: 14%; left: 8%; }
+.island-katakana { top: 37%; right: 7%; }
+.island-mixed { bottom: 7%; left: 13%; }
+.island-ground, .island-top { display: none; }
+.island-decor { position: absolute; z-index: 2; inset: 25% 15% auto; display: grid; place-items: center; height: 42%; font-size: clamp(2.7rem, 8vw, 6rem); }
+.island-decor b { color: #fff4d9; font-weight: 1000; text-shadow: 0 4px 2px #432c29, 0 0 12px #fff9d5aa; }
+.decor-katakana b { color: #fff0da; }
+.decor-mixed b { font-size: .8em; }
+.island-caption { right: 0; bottom: -2%; left: 0; gap: 1px; padding: 7px 10px; border: 2px solid #f4e8e6; border-radius: 24px; background: linear-gradient(145deg, #291a36f5, #23172ff5); box-shadow: 0 5px 12px #081a2b88; }
+.island-caption strong { font-size: clamp(.95rem, 2.7vw, 1.55rem); }
+.island-caption small { font-size: clamp(.72rem, 2vw, 1.05rem); }
+.island-entry-mark, .island-lock { top: 21%; right: 8%; width: clamp(37px, 6vw, 64px); height: clamp(37px, 6vw, 64px); border: 3px solid #fff7e4; background: #ffc928; color: #271a32; font-size: clamp(1.35rem, 3vw, 2.2rem); box-shadow: 0 4px 0 #9c681c, 0 5px 10px #071b3199; }
+.island-entry-mark { display: grid; place-items: center; transform: rotate(0deg); }
+.island-lock { background: #31223d; color: #ffd43c; font-size: clamp(1rem, 2.5vw, 1.6rem); }
+.island-hiragana { animation: island-selected-glow 1.8s ease-in-out infinite alternate; }
+@keyframes island-selected-glow { to { filter: drop-shadow(0 0 18px #fff260); } }
+.island-stars { display: flex; flex: 0 0 54px; align-items: center; justify-content: center; gap: 10px; margin: 0; padding: 5px 12px; background: #24152f; color: var(--cream); font-size: clamp(.85rem, 1.7vw, 1.2rem); }
+.island-stars span:first-child { color: #ffd133; font-size: 1.6em; filter: drop-shadow(0 2px 3px #86520c); }
+.island-stars strong { margin: 0; color: #ffd133; font-size: 1.35em; }
+@media (max-width: 600px) {
+  .adventure-app.showing-islands > .topbar { flex-basis: 56px; height: 56px; padding: 0 12px; }
+  .adventure-app.showing-islands > .topbar .sound-toggle, .adventure-app.showing-islands > .topbar .sound-settings-button { width: 36px; height: 36px; }
+  .island-heading { padding: 2px 8px 10px; }
+  .island-heading h1 { font-size: clamp(1.8rem, 9vw, 3rem); }
+  .island-heading .intro { font-size: .88rem; }
+  .archipelago { min-height: 330px; }
+  .map-island { width: 45%; height: 33%; }
+  .island-hiragana { top: 16%; left: 3%; }
+  .island-katakana { top: 38%; right: 2%; }
+  .island-mixed { bottom: 6%; left: 8%; }
+  .island-decor { font-size: clamp(2.2rem, 11vw, 4.2rem); }
+  .island-caption { padding: 5px 6px; border-radius: 17px; }
+  .island-caption strong { font-size: clamp(.75rem, 3.7vw, 1.1rem); }
+  .island-caption small { font-size: clamp(.6rem, 3vw, .82rem); }
+  .island-stars { flex-basis: 46px; }
+}
 .stage-screen { padding-top: 6px; }
 .map-heading { position: relative; z-index: 2; display: grid; justify-items: center; padding: 0 52px 8px; text-align: center; }
 .map-heading .eyebrow { color: #ffc84e; font-size: clamp(.78rem, 3.7vw, 1.12rem); letter-spacing: .19em; text-shadow: 0 2px 2px #6d3c27; }
