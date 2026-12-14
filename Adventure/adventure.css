@@ -204,13 +204,13 @@ h1 { margin: 8px 0; font-size: clamp(2rem, 8vw, 3.2rem); line-height: 1.05; }
 .arena.enemy-impact::after { background: radial-gradient(ellipse at 89% 54%, #ffe28a99 0, #ffbd4d55 18%, transparent 45%); animation: impact-wash .22s ease-out; }
 @keyframes damage-wash { 25% { background-color: #ff435c88; } }
 @keyframes impact-wash { 20% { background-color: #ffe28a99; } }
-.fighter { position: absolute; z-index: 3; bottom: 0; width: min(31%, 250px); height: 100%; transform-origin: center bottom; will-change: transform; pointer-events: none; }
+.fighter { position: absolute; z-index: 3; bottom: 14%; width: min(31%, 250px); height: 100%; transform-origin: center bottom; will-change: transform; pointer-events: none; }
 .player-fighter { left: 0; animation: party-idle 2.3s ease-in-out infinite; }
 .enemy-fighter { right: 0; animation: oni-idle 2.7s ease-in-out infinite; }
 .enemy-fighter.boss { width: min(47%, 360px); }
 .enemy-fighter.boss .fighter-art { filter: drop-shadow(0 5px 3px #120c1c99) drop-shadow(0 0 13px #ff9d4980); }
 .enemy-fighter.boss.boss-stunned .fighter-art { transform: scaleX(-1) scale(1.4); transform-origin: center bottom; }
-.player-fighter .fighter-art, .enemy-fighter .fighter-art { transform: scaleX(-1); }
+.player-fighter .fighter-art, .enemy-fighter .fighter-art { transform: scaleX(-1) scale(.92); transform-origin: center bottom; }
 .fighter-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 5px 3px #120c1c99); user-select: none; }
 .fighter small { display: none; }
 @keyframes party-idle { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-.7deg); } }
@@ -420,6 +420,90 @@ h1 { margin: 8px 0; font-size: clamp(2rem, 8vw, 3.2rem); line-height: 1.05; }
 .sound-channel .sound-volume-row { gap: 14px; }
 .sound-channel input { min-height: 24px; }
 .sound-channel output { min-width: 42px; font-size: .82rem; }
+
+/* Hero cosmetics are layered over the shared party sprite. */
+.player-fighter { width: min(40%, 330px); }
+.player-fighter .player-hero { position: absolute; bottom: 0; width: 32%; height: 100%; }
+.player-fighter .player-hero[data-hero="mage"] { left: 0; z-index: 1; }
+.player-fighter .player-hero[data-hero="swordsman"] { left: 34%; z-index: 2; }
+.player-fighter .player-hero[data-hero="guardian"] { left: 68%; z-index: 3; }
+.player-fighter.single-party-fallback .player-hero:not(:first-child) { display: none; }
+.player-fighter.single-party-fallback .player-hero:first-child { left: 0; width: 100%; }
+.player-fighter .hero-sprite { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; transform: scaleX(-1) scale(.92); transform-origin: center bottom; filter: drop-shadow(0 4px 3px #120c1c99); user-select: none; }
+.player-fighter .gear-overlay { position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleX(-1) scale(.92); transform-origin: center bottom; overflow: visible; pointer-events: none; }
+.player-fighter .outfit-overlay { z-index: 4; }
+.player-fighter .hat-overlay { z-index: 5; }
+.island-stars { justify-content: space-between; gap: 10px; padding-right: clamp(12px, 3vw, 42px); padding-left: clamp(12px, 3vw, 42px); }
+.island-stars .star-total { display: inline-flex; align-items: center; gap: 10px; }
+.wardrobe-open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 5px 16px; border: 2px solid #b98b50; border-radius: 999px; background: linear-gradient(145deg, #493252, #2e2038); color: var(--cream); font-weight: 900; box-shadow: 0 3px 0 #17101c, inset 0 1px 0 #fff3; cursor: pointer; }
+.wardrobe-open strong { color: var(--gold); white-space: nowrap; }
+.wardrobe-backdrop { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; padding: 16px; background: #100b19c9; backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
+.wardrobe { display: grid; grid-template-rows: auto minmax(100px, 22vh) auto auto minmax(0, 1fr) auto; gap: 10px; width: min(100%, 620px); max-height: min(92dvh, 760px); padding: clamp(14px, 3vw, 22px); overflow: hidden; border: 2px solid #a57a9c; border-radius: 24px; background: linear-gradient(150deg, #392846, #211a2d 75%); color: var(--cream); box-shadow: 0 18px 60px #08050dcc, inset 0 0 0 2px #fff2; }
+.wardrobe-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wardrobe-header h2 { margin: 2px 0 0; font-size: clamp(1.35rem, 5vw, 1.9rem); }
+.wardrobe-preview { position: relative; display: block; min-height: 100px; overflow: hidden; border: 1px solid #80688b; border-radius: 18px; background: radial-gradient(ellipse at 50% 100%, #684b6a, #2c2237 70%); }
+.wardrobe-preview .preview-hero { position: absolute; bottom: 0; width: 32%; height: 100%; }
+.wardrobe-preview .preview-hero[data-hero="mage"] { left: 0; z-index: 1; }
+.wardrobe-preview .preview-hero[data-hero="swordsman"] { left: 34%; z-index: 2; }
+.wardrobe-preview .preview-hero[data-hero="guardian"] { left: 68%; z-index: 3; }
+.wardrobe-preview .hero-sprite { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; transform: scaleX(-1); }
+.wardrobe-preview .gear-overlay { position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleX(-1); overflow: visible; pointer-events: none; }
+.wardrobe-preview .outfit-overlay { z-index: 2; }
+.wardrobe-preview .hat-overlay { z-index: 3; }
+.wardrobe-balance { justify-self: end; padding: 5px 12px; border: 1px solid #735c38; border-radius: 999px; background: #241d2c; color: #d8cde1; font-size: .85rem; }
+.wardrobe-hero-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.wardrobe-hero-tab { min-height: 36px; padding: 5px 7px; border: 1px solid #72607d; border-radius: 11px; background: #2c2435; color: #d9cde0; font-size: .76rem; font-weight: 900; cursor: pointer; }
+.wardrobe-hero-tab.selected { border-color: var(--gold); background: linear-gradient(145deg, #604551, #382a40); color: #ffe1a0; box-shadow: inset 0 0 0 1px #ffd36b55; }
+.wardrobe-balance span, .wardrobe-balance strong { color: var(--gold); }
+.wardrobe-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; min-height: 0; overflow: auto; padding: 1px 3px 4px 1px; overscroll-behavior: contain; }
+.wardrobe-group { min-width: 0; }
+.wardrobe-group h3 { margin: 0 0 6px; color: var(--gold); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
+.wardrobe-grid { display: grid; gap: 8px; }
+.wardrobe-clear-slot { width: 100%; min-height: 30px; margin-top: 7px; border: 1px solid #72607d; border-radius: 9px; background: #302637; color: #d5c9dc; font-size: .7rem; font-weight: 800; cursor: pointer; }
+.wardrobe-clear-slot:disabled { color: #857b8d; opacity: .7; cursor: default; }
+.wardrobe-item { display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 74px; padding: 8px; border: 1px solid #74617d; border-radius: 15px; background: linear-gradient(145deg, #43344c, #2c2434); }
+.wardrobe-item-icon { display: grid; place-items: center; width: 44px; height: 44px; overflow: hidden; border: 1px solid #b88c58; border-radius: 12px; background: #27202f; }
+.wardrobe-item-icon img { display: block; width: 100%; height: 100%; padding: 3px; object-fit: contain; }
+.wardrobe-item-copy { min-width: 0; }
+.wardrobe-item-copy strong { display: block; overflow: hidden; font-size: .82rem; text-overflow: ellipsis; white-space: nowrap; }
+.wardrobe-item-copy small { display: block; margin-top: 2px; color: #c6b7ce; font-size: .69rem; }
+.wardrobe-item button { grid-column: 1 / -1; min-height: 30px; border: 1px solid #c3985d; border-radius: 9px; background: #f2cb81; color: #302331; font-size: .72rem; font-weight: 1000; cursor: pointer; }
+.wardrobe-item button:disabled { border-color: #63586b; background: #443c4d; color: #c7bdcf; cursor: default; }
+.wardrobe-item.equipped { border-color: #ffd064; box-shadow: 0 0 0 1px #ffd06466, 0 0 14px #ffd06422; }
+.wardrobe-status { min-height: 1.2em; margin: 0; color: #ffdc8d; font-size: .78rem; text-align: center; }
+.island-stars .star-total { font-size: inherit; }
+.island-stars .star-total > span:first-child { color: #ffd133; font-size: 1.6em; filter: drop-shadow(0 2px 3px #86520c); }
+.island-stars .star-total > span:nth-child(2) { color: inherit; font-size: inherit; }
+.island-stars .star-total strong { margin: 0; color: #ffd133; font-size: 1.35em; }
+/* Keep the center lane clear when the separate hero poses are wider than the old party sprite. */
+@media (max-width: 899px) {
+  .player-fighter { width: min(32%, 215px); }
+  .enemy-fighter { width: min(22%, 150px); }
+  .enemy-fighter.boss { width: min(26%, 180px); }
+}
+@media (max-width: 360px) {
+  .player-fighter { width: min(32%, 104px); }
+  .enemy-fighter { width: min(22%, 70px); }
+  .enemy-fighter.boss { width: min(26%, 82px); }
+}
+.player-fighter .hero-sprite[data-mirror="false"] { transform: scale(.92); transform-origin: center bottom; }
+.player-fighter .gear-overlay[data-mirror="false"] { transform: scale(.92); transform-origin: center bottom; }
+.wardrobe-preview .hero-sprite[data-mirror="false"], .wardrobe-preview .gear-overlay[data-mirror="false"] { transform: none; }
+@media (max-width: 520px) {
+  .island-stars { flex-basis: 54px; gap: 6px; padding: 5px 9px; font-size: .72rem; }
+  .island-stars .star-total { gap: 5px; }
+  .island-stars .star-total > span:first-child { font-size: 1.3rem; }
+  .island-stars .star-total strong { font-size: 1.2em; }
+  .wardrobe-items { grid-template-columns: 1fr; }
+  .wardrobe-open { gap: 5px; min-height: 36px; padding: 4px 9px; font-size: .75rem; }
+  .wardrobe { grid-template-rows: auto minmax(90px, 17vh) auto auto minmax(0, 1fr) auto; gap: 8px; border-radius: 19px; }
+  .wardrobe-hero-tab { min-height: 34px; padding: 4px; font-size: .69rem; }
+  .wardrobe-items { gap: 7px; }
+  .wardrobe-item { grid-template-columns: 36px minmax(0, 1fr); min-height: 66px; gap: 6px; padding: 6px; }
+  .wardrobe-item-icon { width: 34px; height: 34px; font-size: 1.1rem; }
+  .wardrobe-item-copy strong { font-size: .73rem; }
+  .wardrobe-item-copy small { font-size: .64rem; }
+}
 
 @media (max-width: 440px) {
   .battle-topline .sound-settings-button { width: 30px; height: 30px; }

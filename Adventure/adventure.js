@@ -6,6 +6,21 @@
   const regularStageIds = content.regularStageIds;
   const starStorageKey = `kana-quest-progress-v${content.version}`;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cosmeticCatalog = [
+    { id: 'sakura-cloak', name: 'Manto Sakura', slot: 'outfit', cost: 2, asset: 'assets/cosmetics/sakura-cloak-v2.png', description: 'Manto rosa com flores e borda dourada' },
+    { id: 'ocean-kimono', name: 'Quimono Oceano', slot: 'outfit', cost: 2, asset: 'assets/cosmetics/ocean-kimono-v2.png', description: 'Quimono azul com ondas bordadas' },
+    { id: 'star-armor', name: 'Armadura Estelar', slot: 'outfit', cost: 3, asset: 'assets/cosmetics/star-armor-v2.png', description: 'Peitoral violeta com detalhes dourados' },
+    { id: 'leaf-crown', name: 'Coroa de Folhas', slot: 'hat', cost: 1, asset: 'assets/cosmetics/leaf-crown-v2.png', description: 'Coroa de folhas de papel' },
+    { id: 'fox-ears', name: 'Orelhas de Raposa', slot: 'hat', cost: 2, asset: 'assets/cosmetics/fox-ears-v2.png', description: 'Orelhas de raposa com faixa' },
+    { id: 'oni-horns', name: 'Chifres de Oni', slot: 'hat', cost: 2, asset: 'assets/cosmetics/oni-horns-v2.png', description: 'Par de chifres claros com faixa' }
+  ];
+  const cosmeticById = Object.fromEntries(cosmeticCatalog.map(item => [item.id, item]));
+  const wardrobeHeroes = [
+    { id: 'swordsman', name: 'Espadachim' },
+    { id: 'mage', name: 'Maga' },
+    { id: 'guardian', name: 'Guardião' }
+  ];
+  let selectedWardrobeHero = wardrobeHeroes[0].id;
   const screens = {
     islands: document.getElementById('islandScreen'),
     stage: document.getElementById('stageScreen'),
@@ -35,8 +50,15 @@
     enemyActor: document.querySelector('.enemy-fighter'),
     enemySprite: document.getElementById('enemySprite'),
     playerActor: document.querySelector('.player-fighter'),
-    playerSprite: document.getElementById('playerSprite'),
+    playerHeroes: [...document.querySelectorAll('.player-hero')],
+    wardrobePreviewHeroes: [...document.querySelectorAll('.preview-hero')],
     lifeDisplay: document.getElementById('lifeDisplay'),
+    wardrobe: document.getElementById('wardrobeBackdrop'),
+    wardrobeItems: document.getElementById('wardrobeItems'),
+    wardrobeHeroTabs: document.getElementById('wardrobeHeroTabs'),
+    wardrobeAvailableStars: document.getElementById('wardrobeAvailableStars'),
+    wardrobeStarBalance: document.getElementById('wardrobeStarBalance'),
+    wardrobeStatus: document.getElementById('wardrobeStatus'),
     roundLabel: document.getElementById('roundLabel'),
     enemyAction: document.getElementById('enemyAction'),
     modal: document.getElementById('battleModal'),
@@ -261,14 +283,16 @@
   const preloadedSprites = new Map();
 
   const playerPoses = {
-    idle: 'assets/party-pose-1.webp',
-    hit1: 'assets/party-pose-2.webp',
-    hit2: 'assets/party-pose-3.webp',
-    hit3: 'assets/party-pose-4.webp',
-    damaged: 'assets/party-pose-5.webp',
-    finisher: 'assets/party-pose-6.webp',
-    defeated: 'assets/party-pose-7.webp'
+    idle: 'idle', hit1: 'hit1', hit2: 'hit2', hit3: 'hit3', damaged: 'damaged', finisher: 'finisher', defeated: 'defeated'
   };
+  const heroMirrorForRightFacing = {
+    swordsman: { idle: true, hit1: false, hit2: false, hit3: false, damaged: true, finisher: false, defeated: true },
+    mage: { idle: true, hit1: true, hit2: true, hit3: true, damaged: true, finisher: true, defeated: true },
+    guardian: { idle: true, hit1: false, hit2: false, hit3: false, damaged: false, finisher: false, defeated: false }
+  };
+  const heroPoseAssets = Object.fromEntries(wardrobeHeroes.map(hero => [hero.id,
+    Object.fromEntries(Object.values(playerPoses).map(pose => [pose, `assets/heroes/${hero.id}-${pose}.png`]))
+  ]));
 
   function preloadSprite(source) {
     const image = new Image();
@@ -298,7 +322,7 @@
   }
 
   function preloadAdventureSprites() {
-    const sources = new Set([...Object.values(playerPoses), 'assets/party-sprite.webp', 'assets/oni-sprite.webp']);
+    const sources = new Set([...wardrobeHeroes.flatMap(hero => Object.values(heroPoseAssets[hero.id])), ...cosmeticCatalog.map(item => item.asset), 'assets/party-sprite.webp', 'assets/oni-sprite.webp']);
     Object.values(content.stages).forEach(configuredStage => {
       Object.values(configuredStage.enemies).forEach(enemy => {
         sources.add(enemy.sprite);
@@ -307,9 +331,8 @@
     });
     return Promise.all([...sources].map(preloadSprite)).then(() => {
       spriteAssetsReady = true;
-      if (failedSpriteAssets.has(playerPoses.idle)) ui.playerSprite.src = 'assets/party-sprite.webp';
       ui.stageNote.textContent = failedSpriteAssets.size
-        ? 'Alguns sprites não carregaram e usarão uma imagem alternativa. Conclua sem perder vida para ganhar a estrela; as 12 estrelas liberam o desafio secreto.'
+        ? 'Alguns sprites não carregaram. Conclua sem perder vida para ganhar a estrela; as 12 estrelas liberam o desafio secreto.'
         : 'Conclua sem perder vida para ganhar a estrela. As 12 estrelas liberam o desafio secreto.';
       ui.stageNote.classList.toggle('warning', failedSpriteAssets.size > 0);
       updateProgressDisplay();
@@ -317,11 +340,19 @@
   }
 
   function setPlayerPose(pose) {
-    let source = playerPoses[pose];
-    if (failedSpriteAssets.has(source)) source = 'assets/party-sprite.webp';
-    if (source && !ui.playerSprite.getAttribute('src').endsWith(source)) {
-      ui.playerSprite.src = source;
-    }
+    const state = playerPoses[pose] || playerPoses.idle;
+    ui.playerActor.dataset.pose = pose;
+    const missingIdle = ui.playerHeroes.some(character => failedSpriteAssets.has(heroPoseAssets[character.dataset.hero]?.idle));
+    ui.playerActor.classList.toggle('single-party-fallback', missingIdle);
+    ui.playerHeroes.forEach((character, index) => {
+      const heroId = character.dataset.hero;
+      let source = heroPoseAssets[heroId]?.[state] || heroPoseAssets[heroId]?.idle;
+      const image = character.querySelector('.hero-sprite');
+      if (missingIdle) source = index === 0 ? 'assets/party-pose-1.webp' : source;
+      else if (failedSpriteAssets.has(source)) source = heroPoseAssets[heroId]?.idle;
+      if (source && !image.getAttribute('src').endsWith(source)) image.src = source;
+    });
+    renderEquippedGear(state);
   }
 
   function setEnemyPose(pose) {
@@ -339,10 +370,23 @@
       const value = JSON.parse(localStorage.getItem(starStorageKey) || '{}');
       const savedProgress = {
         stars: 0,
+        spentStars: Math.max(0, Number(value.spentStars) || 0),
+        unlockedCosmetics: Array.isArray(value.unlockedCosmetics)
+          ? [...new Set(value.unlockedCosmetics.filter(id => cosmeticById[id]))]
+          : [],
+        equippedCosmetics: Object.fromEntries(wardrobeHeroes.map(hero => [hero.id, { outfit: null, hat: null }])),
         completedStages: Array.isArray(value.completedStages) ? [...new Set(value.completedStages)] : [],
         perfectStages: Array.isArray(value.perfectStages) ? [...new Set(value.perfectStages)] : [],
         records: {}
       };
+      const equipped = value.equippedCosmetics && typeof value.equippedCosmetics === 'object' ? value.equippedCosmetics : {};
+      wardrobeHeroes.forEach(hero => {
+        const heroGear = equipped[hero.id] && typeof equipped[hero.id] === 'object' ? equipped[hero.id] : {};
+        ['outfit', 'hat'].forEach(slot => {
+          const id = heroGear[slot];
+          if (cosmeticById[id]?.slot === slot && savedProgress.unlockedCosmetics.includes(id)) savedProgress.equippedCosmetics[hero.id][slot] = id;
+        });
+      });
       savedProgress.perfectStages = savedProgress.perfectStages.filter(id => content.stages[id]);
       savedProgress.completedStages = savedProgress.completedStages.filter(id => content.stages[id]);
       Object.entries(value.records && typeof value.records === 'object' ? value.records : {}).forEach(([id, record]) => {
@@ -354,9 +398,10 @@
         }
       });
       savedProgress.stars = savedProgress.perfectStages.length;
+      savedProgress.spentStars = Math.min(savedProgress.spentStars, savedProgress.stars);
       return savedProgress;
     } catch (_) {
-      return { stars: 0, completedStages: [], perfectStages: [], records: {} };
+      return { stars: 0, spentStars: 0, unlockedCosmetics: [], equippedCosmetics: Object.fromEntries(wardrobeHeroes.map(hero => [hero.id, { outfit: null, hat: null }])), completedStages: [], perfectStages: [], records: {} };
     }
   }
 
@@ -367,6 +412,169 @@
     } catch (_) {
       // A fase continua jogável se o navegador bloquear armazenamento.
     }
+  }
+
+  function availableStars() {
+    return Math.max(0, progress.stars - progress.spentStars);
+  }
+
+  const gearAnchors = {
+    swordsman: { outfit: [106, 190, 236, 184], hat: [105, 4, 242, 150] },
+    mage: { outfit: [106, 172, 236, 174], hat: [99, -8, 246, 162] },
+    guardian: { outfit: [105, 184, 240, 176], hat: [100, 0, 244, 164] }
+  };
+  const gearPoseOffsets = {
+    swordsman: {
+      hit1: { outfit: [0, -4], hat: [0, -3] }, hit2: { outfit: [0, 2], hat: [0, 4] }, hit3: { outfit: [0, -5], hat: [0, -8] },
+      damaged: { outfit: [0, 8], hat: [0, 8] }, finisher: { outfit: [0, 8], hat: [0, -8] }, defeated: { outfit: [90, 70], hat: [-80, 160] }
+    },
+    mage: {
+      hit1: { outfit: [0, -3], hat: [0, -2] }, hit2: { outfit: [0, -3], hat: [0, -2] }, hit3: { outfit: [0, 0], hat: [0, 4] },
+      damaged: { outfit: [0, 8], hat: [0, 12] }, finisher: { outfit: [0, 3], hat: [0, -6] }, defeated: { outfit: [0, 22], hat: [0, 12] }
+    },
+    guardian: {
+      hit1: { outfit: [0, -3], hat: [0, -2] }, hit2: { outfit: [0, 0], hat: [0, 0] }, hit3: { outfit: [0, 4], hat: [0, -3] },
+      damaged: { outfit: [0, 12], hat: [0, 18] }, finisher: { outfit: [0, -8], hat: [0, -4] }, defeated: { outfit: [0, 18], hat: [0, 42] }
+    }
+  };
+
+  function renderHeroGear(character, pose = 'idle') {
+    const heroId = character.dataset.hero;
+    const mirror = heroMirrorForRightFacing[heroId]?.[pose] ?? true;
+    character.querySelectorAll('.hero-sprite, .gear-overlay').forEach(layer => {
+      layer.dataset.mirror = String(mirror);
+    });
+    if (character.closest('.single-party-fallback')) {
+      character.querySelectorAll('.gear-overlay').forEach(overlay => overlay.replaceChildren());
+      return;
+    }
+    ['outfit', 'hat'].forEach(slot => {
+      const overlay = character.querySelector(`.${slot}-overlay`);
+      const item = cosmeticById[progress.equippedCosmetics[heroId]?.[slot]];
+      if (!overlay) return;
+      if (!item || failedSpriteAssets.has(item.asset)) {
+        overlay.replaceChildren();
+        return;
+      }
+      const [baseX, baseY, width, height] = gearAnchors[heroId][slot];
+      const [offsetX, offsetY] = gearPoseOffsets[heroId][pose]?.[slot] || [0, 0];
+      const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+      image.setAttribute('href', item.asset);
+      image.setAttribute('x', baseX + offsetX);
+      image.setAttribute('y', baseY + offsetY);
+      image.setAttribute('width', width);
+      image.setAttribute('height', height);
+      image.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      overlay.replaceChildren(image);
+    });
+  }
+
+  function renderEquippedGear(pose = 'idle') {
+    ui.playerHeroes.forEach(character => renderHeroGear(character, pose));
+    ui.wardrobePreviewHeroes.forEach(character => renderHeroGear(character, 'idle'));
+  }
+
+  function renderWardrobeItems() {
+    if (!ui.wardrobeItems) return;
+    ui.wardrobeItems.replaceChildren();
+    ui.wardrobeHeroTabs.replaceChildren();
+    wardrobeHeroes.forEach(hero => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = `wardrobe-hero-tab${selectedWardrobeHero === hero.id ? ' selected' : ''}`;
+      tab.textContent = hero.name;
+      tab.setAttribute('aria-pressed', String(selectedWardrobeHero === hero.id));
+      tab.addEventListener('click', () => {
+        selectedWardrobeHero = hero.id;
+        ui.wardrobeStatus.textContent = `Personalizando: ${hero.name}.`;
+        renderWardrobeItems();
+      });
+      ui.wardrobeHeroTabs.appendChild(tab);
+    });
+    [['outfit', 'Roupas'], ['hat', 'Chapéus']].forEach(([slot, title]) => {
+      const group = document.createElement('section');
+      group.className = 'wardrobe-group';
+      const heading = document.createElement('h3');
+      heading.textContent = title;
+      group.appendChild(heading);
+      const grid = document.createElement('div');
+      grid.className = 'wardrobe-grid';
+      cosmeticCatalog.filter(item => item.slot === slot).forEach(item => {
+        const owned = progress.unlockedCosmetics.includes(item.id);
+        const equipped = progress.equippedCosmetics[selectedWardrobeHero][slot] === item.id;
+        const card = document.createElement('article');
+        card.className = `wardrobe-item${equipped ? ' equipped' : ''}`;
+        const icon = document.createElement('span');
+        icon.className = 'wardrobe-item-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        const art = document.createElement('img');
+        art.src = item.asset;
+        art.alt = '';
+        art.loading = 'lazy';
+        icon.appendChild(art);
+        const copy = document.createElement('div');
+        copy.className = 'wardrobe-item-copy';
+        const name = document.createElement('strong');
+        name.textContent = item.name;
+        const description = document.createElement('small');
+        description.textContent = owned ? item.description : `${item.cost} ★`;
+        copy.append(name, description);
+        const action = document.createElement('button');
+        action.type = 'button';
+        action.dataset.cosmeticId = item.id;
+        action.textContent = equipped ? 'Em uso' : owned ? 'Equipar' : `Desbloquear · ${item.cost} ★`;
+        action.disabled = equipped || (!owned && availableStars() < item.cost);
+        action.addEventListener('click', () => purchaseOrEquipCosmetic(item));
+        card.append(icon, copy, action);
+        grid.appendChild(card);
+      });
+      group.appendChild(grid);
+      const clearSlot = document.createElement('button');
+      clearSlot.type = 'button';
+      clearSlot.className = 'wardrobe-clear-slot';
+      clearSlot.textContent = slot === 'outfit' ? 'Usar roupa original' : 'Remover chapéu extra';
+      clearSlot.disabled = !progress.equippedCosmetics[selectedWardrobeHero][slot];
+      clearSlot.addEventListener('click', () => {
+        progress.equippedCosmetics[selectedWardrobeHero][slot] = null;
+        saveProgress();
+        ui.wardrobeStatus.textContent = `${title} original restaurado para ${wardrobeHeroes.find(hero => hero.id === selectedWardrobeHero)?.name || 'o herói'}.`;
+        updateProgressDisplay();
+      });
+      group.appendChild(clearSlot);
+      ui.wardrobeItems.appendChild(group);
+    });
+  }
+
+  function purchaseOrEquipCosmetic(item) {
+    const owned = progress.unlockedCosmetics.includes(item.id);
+    if (!owned) {
+      if (availableStars() < item.cost) {
+        ui.wardrobeStatus.textContent = 'Conquiste mais estrelas para desbloquear este item.';
+        return;
+      }
+      progress.spentStars += item.cost;
+      progress.unlockedCosmetics.push(item.id);
+    }
+    progress.equippedCosmetics[selectedWardrobeHero][item.slot] = item.id;
+    saveProgress();
+    const heroName = wardrobeHeroes.find(hero => hero.id === selectedWardrobeHero)?.name || 'Herói';
+    ui.wardrobeStatus.textContent = `${item.name} equipado em ${heroName}.`;
+    updateProgressDisplay();
+  }
+
+  let wardrobeReturnFocus = null;
+  function openWardrobe() {
+    wardrobeReturnFocus = document.activeElement;
+    ui.wardrobeStatus.textContent = '';
+    updateProgressDisplay();
+    ui.wardrobe.classList.remove('hidden');
+    document.getElementById('closeWardrobe').focus();
+  }
+
+  function closeWardrobe(restoreFocus = true) {
+    if (!ui.wardrobe || ui.wardrobe.classList.contains('hidden')) return;
+    ui.wardrobe.classList.add('hidden');
+    if (restoreFocus && wardrobeReturnFocus instanceof HTMLElement) wardrobeReturnFocus.focus();
   }
 
   function loadSoundSettings() {
@@ -390,6 +598,7 @@
   }
 
   function showScreen(name) {
+    closeWardrobe(false);
     if (soundManagerOpen) closeSoundManager();
     stopTimer();
     inputAnimating = false;
@@ -429,7 +638,12 @@
   function updateProgressDisplay() {
     ui.starCount.textContent = progress.stars;
     ui.mapStarCount.textContent = progress.stars;
+    const availableStars = Math.max(0, progress.stars - progress.spentStars);
+    ui.wardrobeStarBalance.textContent = `${availableStars} ★`;
+    ui.wardrobeAvailableStars.textContent = availableStars;
     renderStageNodes();
+    renderEquippedGear();
+    renderWardrobeItems();
   }
 
   function renderStageNodes() {
@@ -801,6 +1015,7 @@
       ui.targetSequence.style.removeProperty('--seal-font-size');
       ui.targetSequence.style.removeProperty('gap');
       ui.targetSequence.style.removeProperty('width');
+      ui.targetSequence.style.removeProperty('left');
       return;
     }
     const arenaWidth = ui.arena.clientWidth;
@@ -809,9 +1024,22 @@
     const longBossSequence = stage.isBoss && sequenceLength > 5;
     const gap = Math.min(compact ? 9 : 12, Math.max(4, arenaWidth * (compact ? 0.01 : 0.008)));
     const maxWidth = arenaWidth * (longBossSequence ? (compact ? 0.64 : 0.42) : (compact ? 0.82 : 0.52));
-    // Base every sequence on the seven-seal case so short sequences never grow.
     const preferredSealSize = arenaWidth * (compact ? 0.105 : 0.09);
-    const sealSize = Math.max(longBossSequence ? 28 : 32, Math.min(preferredSealSize, (maxWidth - gap * 6) / 7));
+    let sealSize = Math.min(preferredSealSize, (maxWidth - gap * 6) / 7);
+    if (compact) {
+      const playerWidth = ui.playerActor.getBoundingClientRect().width;
+      const enemyWidth = ui.enemyActor.getBoundingClientRect().width;
+      const sideMargin = Math.max(8, arenaWidth * 0.045);
+      const safeWidth = Math.max(0, arenaWidth - playerWidth - enemyWidth - sideMargin * 2);
+      const maxSequenceLength = Math.max(sequenceLength, ...(stage.sequenceLengthOptions || [sequenceLength]));
+      const safeSealSize = (safeWidth - gap * (maxSequenceLength - 1)) / maxSequenceLength;
+      sealSize = Math.min(sealSize, safeSealSize);
+      const openLaneCenter = (playerWidth + arenaWidth - enemyWidth) / 2;
+      ui.targetSequence.style.left = `${openLaneCenter}px`;
+    } else {
+      ui.targetSequence.style.removeProperty('left');
+    }
+    sealSize = compact ? Math.max(14, sealSize) : Math.max(longBossSequence ? 28 : 32, sealSize);
     ui.targetSequence.style.setProperty('--seal-size', `${sealSize}px`);
     ui.targetSequence.style.setProperty('--seal-font-size', `${sealSize * 0.55}px`);
     ui.targetSequence.style.gap = `${gap}px`;
@@ -1118,6 +1346,11 @@
 
   document.getElementById('hiraganaIsland').addEventListener('click', showStageMap);
   document.getElementById('backToIslands').addEventListener('click', showIslands);
+  document.getElementById('openWardrobe').addEventListener('click', openWardrobe);
+  document.getElementById('closeWardrobe').addEventListener('click', () => closeWardrobe());
+  ui.wardrobe.addEventListener('pointerdown', event => {
+    if (event.target === ui.wardrobe) closeWardrobe();
+  });
   document.getElementById('startStageCombat').addEventListener('click', () => {
     const stageId = selectedStageId;
     closeStageDetails();
@@ -1128,6 +1361,10 @@
     if (event.target === ui.stageDetailsModal) closeStageDetails();
   });
   document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !ui.wardrobe.classList.contains('hidden')) {
+      closeWardrobe();
+      return;
+    }
     if (event.key === 'Escape' && !ui.stageDetailsModal.classList.contains('hidden')) closeStageDetails();
   });
   document.getElementById('quitBattle').addEventListener('click', showStageMap);
@@ -1203,9 +1440,11 @@
   updateProgressDisplay();
   preloadAdventureSprites().catch(() => {
     spriteAssetsReady = true;
-    failedSpriteAssets.add('assets/party-pose-1.webp');
-    ui.playerSprite.src = 'assets/party-sprite.webp';
-    ui.stageNote.textContent = 'Alguns sprites não carregaram; imagens alternativas serão usadas. Conclua sem perder vida para ganhar a estrela. As 12 estrelas liberam o desafio secreto.';
+    ui.playerHeroes.forEach(character => {
+      const source = heroPoseAssets[character.dataset.hero]?.idle;
+      if (source) failedSpriteAssets.add(source);
+    });
+    ui.stageNote.textContent = 'Alguns sprites não carregaram. Conclua sem perder vida para ganhar a estrela. As 12 estrelas liberam o desafio secreto.';
     ui.stageNote.classList.add('warning');
     updateProgressDisplay();
   });
