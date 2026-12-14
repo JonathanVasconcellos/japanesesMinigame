@@ -848,7 +848,7 @@
     ui.feedback.textContent = stage.cardMode === 'romaji'
       ? 'Toque nos romaji que correspondem aos kana, na ordem.'
       : 'Memorize o ataque em romaji e toque nos kana correspondentes.';
-    ui.feedback.className = 'battle-feedback';
+    ui.feedback.className = 'sr-only battle-feedback';
     updateBattleHud();
     showOptions();
     ui.timerLabel.textContent = `${sequenceTimeLimit.toFixed(1)}s`;
@@ -952,7 +952,7 @@
       return;
     }
     ui.feedback.textContent = 'Boa! Próximo kana.';
-    ui.feedback.className = 'battle-feedback good';
+    ui.feedback.className = 'sr-only battle-feedback good';
     schedulePendingTransition(() => {
       if (locked) return;
       inputAnimating = false;
@@ -978,7 +978,7 @@
     playErrorSound();
     ui.enemyAction.textContent = 'Ataque recebido!';
     ui.feedback.textContent = message;
-    ui.feedback.className = 'battle-feedback bad';
+    ui.feedback.className = 'sr-only battle-feedback bad';
     ui.optionCards.querySelectorAll('button').forEach(button => { button.disabled = true; });
     animateActor(ui.enemyActor, 'attack-lunge');
     setEnemyPose('attack');
@@ -1014,7 +1014,7 @@
     setEnemyPose(enemyHealth <= 0 ? 'defeated' : 'damage');
     ui.enemyAction.textContent = damage === 2 ? 'Combo! Dano dobrado!' : 'Selo rebatido!';
     ui.feedback.textContent = `Última batida! ${currentEnemy.name} recebeu ${damage} de dano.`;
-    ui.feedback.className = 'battle-feedback good';
+    ui.feedback.className = 'sr-only battle-feedback good';
     animateActor(ui.enemyActor, 'recoil');
     setPlayerPose('finisher');
     animateActor(ui.playerActor, 'counter-attack');
