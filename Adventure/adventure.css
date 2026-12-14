@@ -376,6 +376,8 @@ h1 { margin: 8px 0; font-size: clamp(2rem, 8vw, 3.2rem); line-height: 1.05; }
   .battle-topline .sound-controls { gap: 4px; }
   .battle-topline .sound-toggle, .battle-topline .sound-settings-button { width: 30px; height: 30px; }
   .arena { aspect-ratio: 1.64 / 1; min-height: 178px; border-radius: 13px; }
+  .target-sequence, .arena.boss-fight .target-sequence { top: 43%; }
+  .arena.boss-fight .target-sequence.long-boss-sequence { top: 43%; }
   .timer-label { top: 8px; right: 8px; }
   .enemy-health-wrap { top: 3%; right: auto; bottom: auto; left: 50%; gap: 3px 6px; width: min(34%, 145px); padding: 5px 7px; border-radius: 9px; transform: translateX(-50%); }
   .combo-display { top: 3%; left: 2%; bottom: auto; gap: 5px; min-width: 82px; padding: 5px 9px; }
