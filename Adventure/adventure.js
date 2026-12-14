@@ -796,7 +796,7 @@
   }
 
   function layoutTargetSequence(sequenceLength) {
-    if (window.innerWidth < 900 || sequenceLength <= 0) {
+    if (sequenceLength <= 0) {
       ui.targetSequence.style.removeProperty('--seal-size');
       ui.targetSequence.style.removeProperty('--seal-font-size');
       ui.targetSequence.style.removeProperty('gap');
@@ -805,14 +805,18 @@
     }
     const arenaWidth = ui.arena.clientWidth;
     if (!arenaWidth) return;
-    const gap = Math.min(7, Math.max(2, arenaWidth * 0.0045));
-    const maxWidth = arenaWidth * 0.39;
+    const compact = window.innerWidth < 900;
+    const longBossSequence = stage.isBoss && sequenceLength > 5;
+    const gap = Math.min(compact ? 9 : 12, Math.max(4, arenaWidth * (compact ? 0.01 : 0.008)));
+    const maxWidth = arenaWidth * (longBossSequence ? (compact ? 0.64 : 0.42) : (compact ? 0.82 : 0.52));
     // Base every sequence on the seven-seal case so short sequences never grow.
-    const sealSize = Math.max(44, Math.min(arenaWidth * 0.09, (maxWidth - gap * 6) / 7));
+    const preferredSealSize = arenaWidth * (compact ? 0.105 : 0.09);
+    const sealSize = Math.max(longBossSequence ? 28 : 32, Math.min(preferredSealSize, (maxWidth - gap * 6) / 7));
     ui.targetSequence.style.setProperty('--seal-size', `${sealSize}px`);
     ui.targetSequence.style.setProperty('--seal-font-size', `${sealSize * 0.55}px`);
     ui.targetSequence.style.gap = `${gap}px`;
     ui.targetSequence.style.width = `${sealSize * sequenceLength + gap * (sequenceLength - 1)}px`;
+    ui.targetSequence.classList.toggle('long-boss-sequence', longBossSequence);
   }
 
   function beginEnemyAttack() {
